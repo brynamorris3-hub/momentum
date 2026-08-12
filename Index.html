@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Momentum</title>
+<style>
+:root{--home:#5f9fc9;--rooms:#6d9f79;--kitchen:#c7a13e;--living:#c76f63;--dining:#8d79b8;--tzippora:#b66f86;--our:#4f9693;--bath:#57a7aa;--laika:#5e87a9;--tehillim:#b58d55;--inbox:#c47a46;--rewards:#7a62ae;--ink:#24323a}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#eef2f4;color:var(--ink)}.app{max-width:760px;margin:auto;min-height:100vh;background:#f8fafb;padding-bottom:78px}.top{position:sticky;top:0;z-index:5;color:#fff;padding:17px 18px;background:var(--home)}.top h1{margin:0;font-size:28px}.top small{opacity:.9}.page{display:none;padding:16px}.page.active{display:block}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card,.zone,.routine{background:#fff;border-radius:17px;box-shadow:0 3px 12px #0001}.card{border:0;padding:15px;text-align:left;min-height:95px}.card strong{display:block;font-size:18px;margin-bottom:5px}.room{color:#fff}.room small{color:#fff}.routine{display:flex;align-items:center;gap:10px;padding:13px;margin-bottom:10px}.time{font-weight:800;min-width:70px}.check,.primary,.secondary{border:0;border-radius:11px;padding:10px 12px;font-weight:700}.check{margin-left:auto;width:42px;height:42px;border-radius:50%;border:2px solid #bac5ca;background:#fff}.check.done{background:#2d8a62;color:#fff}.primary{background:#214e65;color:#fff}.secondary{background:#e7edf0}.zone-list{display:grid;gap:10px}.zone{display:flex;align-items:center;justify-content:space-between;padding:14px}.zone.done{opacity:.55;text-decoration:line-through}.note{font-size:13px;color:#68767d}.progress{height:10px;background:#dfe7ea;border-radius:99px;overflow:hidden}.progress span{display:block;height:100%;background:#2f7c9e}.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(760px,100%);display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid #dde4e8}.bottom button{border:0;background:none;padding:8px 2px;font-size:11px}.bottom b{display:block;font-size:20px}.reader{background:#fffdf8;border-radius:18px;padding:17px}.he{font-family:"Times New Roman",serif;font-size:23px;line-height:1.7;direction:rtl;text-align:right}.en{font-size:17px;line-height:1.5}.verse{padding:8px 0;border-bottom:1px solid #eee5d8}.reader-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;bottom:66px;padding:12px 0;background:#f8fafbe8}.reader-actions button{padding:15px;font-size:18px}.inputrow{display:flex;gap:8px}.inputrow input{flex:1;padding:12px;border:1px solid #bdc8cd;border-radius:11px}.big{font-size:36px;font-weight:800}
+
+    .fab-add {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: none;
+      font-size: 32px;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,.22);
+      z-index: 1000;
+      background: #c97843;
+      color: white;
+    }
+    .fab-add:hover { transform: translateY(-1px); }
+    .add-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1100;
+      padding: 18px;
+    }
+    .add-modal-backdrop.open { display: flex; }
+    .add-modal {
+      width: min(520px, 100%);
+      max-height: 88vh;
+      overflow: auto;
+      background: #fffaf6;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 34px rgba(0,0,0,.25);
+    }
+    .add-modal h2 { margin-top: 0; }
+    .add-field { margin: 12px 0; }
+    .add-field label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .add-field input, .add-field select, .add-field textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px 12px;
+      border: 1px solid #c9b8aa;
+      border-radius: 10px;
+      font: inherit;
+      background: white;
+    }
+    .add-modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .add-secondary {
+      background: #e7ddd5 !important;
+      color: #333 !important;
+    }
+    .inbox-card {
+      border: 1px solid rgba(0,0,0,.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 8px 0;
+      background: rgba(255,255,255,.75);
+    }
+    .inbox-card small { opacity: .7; }
+
+</style></head>
+<body><div class="app">
+<header class="top" id="top"><h1 id="title">Momentum</h1><small id="subtitle">Your day at a glance</small></header>
+<main>
+<section class="page active" id="home"><h2>Today</h2><div class="progress"><span id="dayBar" style="width:0"></span></div><p class="note" id="dayText"></p>
+<div class="routine"><div class="time">10:00 AM</div><div><b>Sink check</b><div class="note">Quick kitchen reset</div></div><button class="check" data-routine="sink10">✓</button></div>
+<div class="routine"><div class="time">11:00 AM</div><div><b>Laika ready test</b><div class="note">Check floors, then run Laika</div></div><button class="primary" onclick="showPage('laika')">Open</button></div>
+<div class="routine"><div class="time">3:30 PM</div><div><b>Sink check</b><div class="note">Second sink reset</div></div><button class="check" data-routine="sink1530">✓</button></div>
+<div class="routine"><div class="time">7:00 PM</div><div><b>Laundry check</b><div class="note">Make sure laundry is sorted properly</div></div><button class="check" data-routine="laundry19">✓</button></div>
+<h2>Go to</h2><div class="grid">
+<button class="card" onclick="showPage('rooms')"><strong>🏠 Rooms</strong><small>Small areas, one at a time</small></button>
+<button class="card" onclick="showPage('laika')"><strong>🤖 Laika</strong><small id="laikaStatus"></small></button>
+<button class="card" onclick="showPage('tehillim')"><strong>📖 Tehillim</strong><small id="tehillimStatus"></small></button>
+<button class="card" onclick="showPage('inbox')"><strong>💡 Remembered</strong><small id="inboxStatus"></small></button>
+</div></section>
+<section class="page" id="rooms"><h2>Rooms</h2><div class="grid">
+<button class="card room" style="background:var(--kitchen)" onclick="openRoom('kitchen')"><strong>Kitchen</strong><small>Garbage · Sink · Drainer</small></button>
+<button class="card room" style="background:var(--living)" onclick="openRoom('living')"><strong>Living room</strong><small>Couch · Coffee table · Side table</small></button>
+<button class="card room" style="background:var(--dining)" onclick="openRoom('dining')"><strong>Dining room</strong><small>Breakfront · Table</small></button>
+<button class="card room" style="background:var(--tzippora)" onclick="openRoom('tzippora')"><strong>Tzippora's room</strong><small>Bed · Dresser · Closet · Tent</small></button>
+<button class="card room" style="background:var(--our)" onclick="openRoom('our')"><strong>Our room</strong><small>Laundry · Makeup table · Dresser · Bed · Hubby's bed</small></button>
+<button class="card room" style="background:var(--bath)" onclick="openRoom('bath1')"><strong>Bathroom 1</strong><small>Counter · Floor</small></button>
+<button class="card room" style="background:var(--bath)" onclick="openRoom('bath2')"><strong>Bathroom 2</strong><small>Counter · Floor</small></button>
+</div><p class="note">Laika floors are kept on the Laika page. Bathroom floors stay here because Laika does not do the washrooms.</p></section>
+<section class="page" id="roomDetail"><div id="roomZones"></div></section>
+<section class="page" id="zoneDetail"><div id="zoneTasks"></div></section>
+<section class="page" id="laika"><h2>Laika ready test</h2><p>Clear each floor enough for the robovac.</p><div class="zone-list" id="laikaList"></div><div class="card" style="margin-top:14px;min-height:auto"><b>When every floor is ready:</b><br><br><button class="primary" id="runLaika" onclick="finishLaika()">Run Laika 🤖</button> <span class="note" id="laikaRunMsg"></span></div></section>
+<section class="page" id="tehillim"><h2>Tehillim Journey</h2><div class="card" style="min-height:auto"><span class="big" id="tehillimCount">0</span> / 150 completed<div class="progress"><span id="tehillimBar" style="width:0"></span></div></div><h3>Choose a kapitel</h3><div class="inputrow"><input type="number" id="kapInput" min="1" max="150" placeholder="Kapitel 1–150"><button class="primary" onclick="openKapitel(+kapInput.value)">Open</button></div><p><button class="primary" onclick="continueTehillim()">Continue</button></p></section>
+<section class="page" id="reader"><div class="reader"><h2 id="readerTitle"></h2><div id="readerText">Loading…</div></div><div class="reader-actions"><button class="primary" onclick="nextKapitel()">Next 📖</button><button class="secondary" onclick="doneKapitel()">Done ✓</button></div></section>
+<section class="page" id="inbox"><h2>Remembered Something</h2><div class="inputrow"><input id="rememberInput" placeholder="What did you remember?"><button class="primary" onclick="addRemembered()">Save</button></div><div class="zone-list" id="rememberList" style="margin-top:12px"></div></section>
+</main>
+<nav class="bottom"><button onclick="showPage('home')"><b>☀️</b>Today</button><button onclick="showPage('rooms')"><b>🏠</b>Rooms</button><button onclick="showPage('laika')"><b>🤖</b>Laika</button><button onclick="showPage('tehillim')"><b>📖</b>Tehillim</button><button onclick="showPage('inbox')"><b>💡</b>Inbox</button></nav>
+</div>
+<script>
+const themes={home:['var(--home)','Momentum','Your day at a glance'],rooms:['var(--rooms)','Rooms','Small areas, one at a time'],kitchen:['var(--kitchen)','Kitchen','One zone at a time'],living:['var(--living)','Living room','One zone at a time'],dining:['var(--dining)','Dining room','One zone at a time'],tzippora:['var(--tzippora)',"Tzippora's room",'One zone at a time'],our:['var(--our)','Our room','One zone at a time'],bath1:['var(--bath)','Bathroom 1','Counter and floor'],bath2:['var(--bath)','Bathroom 2','Counter and floor'],laika:['var(--laika)','Laika','Ready test, then run'],tehillim:['var(--tehillim)','Tehillim','Read without scrolling back up'],reader:['var(--tehillim)','Tehillim','Kapitel reader'],inbox:['var(--inbox)','Remembered Something','Capture it quickly']};
+const rooms={kitchen:['Garbage','Sink','Drainer'],living:['Couch','Coffee table','Side table'],dining:['Breakfront','Table'],tzippora:['Bed','Dresser','Closet','Tent'],our:['Laundry area','Makeup table','Dresser','Bed',"Hubby's bed"],bath1:['Counter','Floor'],bath2:['Counter','Floor']};
+const names={kitchen:'Kitchen',living:'Living room',dining:'Dining room',tzippora:"Tzippora's room",our:'Our room',bath1:'Bathroom 1',bath2:'Bathroom 2'};
+const subtasks={'our|Bed':['Make bed','Check behind bed'],"our|Hubby's bed":["Make sure there is nothing extra on hubby's bed"]};
+const laikaFloors=['Living room','Dining room',"Tzippora's room",'Our room','Kitchen','Hallway'];let currentRoom='',currentKapitel=1;
+function dateKey(){return new Date().toISOString().slice(0,10)}function load(){let s=JSON.parse(localStorage.getItem('momentumRedesign')||'{}');if(s.day!==dateKey()){s={...s,day:dateKey(),daily:{},zones:{},laika:{},laikaRan:false}}s.daily=s.daily||{};s.zones=s.zones||{};s.laika=s.laika||{};s.completed=s.completed||[];s.remembered=s.remembered||[];return s}let state=load();function save(){localStorage.setItem('momentumRedesign',JSON.stringify(state));refresh()}
+function theme(k){let t=themes[k]||themes.home;top.style.background=t[0];title.textContent=t[1];subtitle.textContent=t[2]}function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');theme(id);scrollTo(0,0);refresh()}
+function openRoom(k){currentRoom=k;document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));roomDetail.classList.add('active');theme(k);roomZones.innerHTML='<h2>'+names[k]+'</h2><div class="zone-list">'+rooms[k].map(z=>{let key=k+'|'+z,d=!!state.zones[key],has=!!subtasks[key];return `<div class="zone ${d?'done':''}"><b>${z}</b><button class="${has?'primary':'secondary'}" onclick="${has?`openZone('${k}',${JSON.stringify(z)})`:`toggleZone(${JSON.stringify(key)})`}">${has?'Open':d?'Undo':'Done'}</button></div>`}).join('')+'</div>'}
+function toggleZone(k){state.zones[k]=!state.zones[k];save();openRoom(currentRoom)}function openZone(r,z){let key=r+'|'+z;document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));zoneDetail.classList.add('active');theme(r);zoneTasks.innerHTML='<h2>'+z+'</h2><div class="zone-list">'+subtasks[key].map(t=>{let tk='sub|'+key+'|'+t,d=!!state.zones[tk];return `<div class="zone ${d?'done':''}"><b>${t}</b><button class="secondary" onclick='toggleSub(${JSON.stringify(tk)},${JSON.stringify(r)},${JSON.stringify(z)})'>${d?'Undo':'Done'}</button></div>`}).join('')+'</div>'}function toggleSub(tk,r,z){state.zones[tk]=!state.zones[tk];let key=r+'|'+z;state.zones[key]=subtasks[key].every(t=>state.zones['sub|'+key+'|'+t]);save();openZone(r,z)}
+document.querySelectorAll('[data-routine]').forEach(b=>b.onclick=()=>{state.daily[b.dataset.routine]=!state.daily[b.dataset.routine];save()});
+function toggleLaika(f){state.laika[f]=!state.laika[f];save()}function finishLaika(){state.laikaRan=true;state.daily.laika=true;save()}function renderLaika(){laikaList.innerHTML=laikaFloors.map(f=>`<div class="zone ${state.laika[f]?'done':''}"><b>${f} floor</b><button class="secondary" onclick='toggleLaika(${JSON.stringify(f)})'>${state.laika[f]?'Undo':'Ready'}</button></div>`).join('');let all=laikaFloors.every(f=>state.laika[f]);runLaika.disabled=!all;runLaika.style.opacity=all?1:.45;laikaRunMsg.textContent=state.laikaRan?'Laika was run today ✓':''}
+function clean(s){return String(s||'').replace(/<[^>]*>/g,'')}async function openKapitel(n){n=Math.max(1,Math.min(150,n||1));currentKapitel=n;showPage('reader');readerTitle.textContent='Kapitel '+n;readerText.textContent='Loading…';try{let r=await fetch('https://www.sefaria.org/api/texts/Psalms.'+n+'?lang=bi');let d=await r.json(),he=Array.isArray(d.he)?d.he:[d.he],en=Array.isArray(d.text)?d.text:[d.text],len=Math.max(he.length,en.length);readerText.innerHTML=Array.from({length:len},(_,i)=>`<div class="verse"><div class="he">${i+1}. ${clean(he[i])}</div><div class="en">${i+1}. ${clean(en[i])}</div></div>`).join('')}catch(e){readerText.innerHTML='<p>Tehillim text could not load. Check your internet connection and try again.</p>'}}
+function mark(n){if(!state.completed.includes(n))state.completed.push(n)}function rustle(){try{let A=window.AudioContext||window.webkitAudioContext,c=new A(),b=c.createBuffer(1,c.sampleRate*.35,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++){let t=i/a.length;a[i]=(Math.random()*2-1)*Math.sin(Math.PI*t)*.35}let s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();f.type='bandpass';f.frequency.value=1200;g.gain.value=.18;s.buffer=b;s.connect(f).connect(g).connect(c.destination);s.start()}catch(e){}}function nextKapitel(){mark(currentKapitel);save();rustle();if(currentKapitel<150)openKapitel(currentKapitel+1);else showPage('tehillim')}function doneKapitel(){mark(currentKapitel);save();showPage('tehillim')}function continueTehillim(){let n=Array.from({length:150},(_,i)=>i+1).find(n=>!state.completed.includes(n))||1;openKapitel(n)}
+function addRemembered(){let v=rememberInput.value.trim();if(!v)return;state.remembered.unshift({id:Date.now(),text:v,done:false});rememberInput.value='';save()}function toggleRemembered(id){let x=state.remembered.find(x=>x.id===id);x.done=!x.done;save()}function delRemembered(id){state.remembered=state.remembered.filter(x=>x.id!==id);save()}function renderRemembered(){rememberList.innerHTML=state.remembered.map(x=>`<div class="zone ${x.done?'done':''}"><span>${x.text}</span><span><button class="secondary" onclick="toggleRemembered(${x.id})">${x.done?'Undo':'Done'}</button> <button class="secondary" onclick="delRemembered(${x.id})">×</button></span></div>`).join('')||'<p class="note">Nothing waiting here.</p>'}
+function refresh(){document.querySelectorAll('[data-routine]').forEach(b=>b.classList.toggle('done',!!state.daily[b.dataset.routine]));let keys=['sink10','laika','sink1530','laundry19'],done=keys.filter(k=>state.daily[k]).length;dayBar.style.width=(done/4*100)+'%';dayText.textContent=done+' of 4 routine tasks done';let lr=laikaFloors.filter(f=>state.laika[f]).length;laikaStatus.textContent=state.laikaRan?'Run complete ✓':lr+' / 6 floors ready';tehillimCount.textContent=state.completed.length;tehillimBar.style.width=(state.completed.length/150*100)+'%';tehillimStatus.textContent=state.completed.length+' / 150 complete';let wait=state.remembered.filter(x=>!x.done).length;inboxStatus.textContent=wait?wait+' waiting':'Inbox clear';renderLaika();renderRemembered()}refresh();theme('home');
+</script>
+<button class="fab-add" id="fabAdd" aria-label="Add task, subtask, or note" title="Add something">+</button>
+
+<div class="add-modal-backdrop" id="addModalBackdrop" aria-hidden="true">
+  <div class="add-modal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <h2 id="addModalTitle">Add Something</h2>
+
+    <div class="add-field">
+      <label for="addType">What are you adding?</label>
+      <select id="addType">
+        <option value="task">Task</option>
+        <option value="subtask">Subtask</option>
+        <option value="note">Note / Remembered Something</option>
+      </select>
+    </div>
+
+    <div class="add-field" id="parentField" style="display:none;">
+      <label for="addParent">Parent task or zone</label>
+      <select id="addParent"></select>
+    </div>
+
+    <div class="add-field">
+      <label for="addTitle">Title</label>
+      <input id="addTitle" type="text" placeholder="What needs to be done?" />
+    </div>
+
+    <div class="add-field">
+      <label for="addArea">Where does it belong?</label>
+      <select id="addArea">
+        <option value="inbox">Inbox / Unsorted</option>
+        <option value="daily">Daily Routine</option>
+        <option value="kitchen">Kitchen</option>
+        <option value="living">Living Room</option>
+        <option value="dining">Dining Room</option>
+        <option value="tzippora">Tzippora's Room</option>
+        <option value="ourroom">Our Room</option>
+        <option value="bath1">Bathroom 1</option>
+        <option value="bath2">Bathroom 2</option>
+        <option value="laika">Laika</option>
+        <option value="tehillim">Tehillim</option>
+      </select>
+    </div>
+
+    <div class="add-field">
+      <label for="addDetails">Details (optional)</label>
+      <textarea id="addDetails" rows="3" placeholder="Anything you want to remember"></textarea>
+    </div>
+
+    <div class="add-modal-actions">
+      <button class="add-secondary" id="cancelAdd">Cancel</button>
+      <button id="saveAdd">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const STORAGE_KEY = "momentumAddedItemsV1";
+
+  function getAddedItems() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+    catch(e) { return []; }
+  }
+
+  function setAddedItems(items) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }
+
+  function allParentChoices() {
+    const base = [
+      "Garbage","Sink","Drainer",
+      "Couch","Coffee table","Side table",
+      "Breakfront","Table",
+      "Tzippora's bed","Tzippora's dresser","Tzippora's closet","Tzippora's tent",
+      "Laundry area","Makeup table","Our dresser","Bed","Hubby's bed",
+      "Bathroom 1 counter","Bathroom 1 floor","Bathroom 2 counter","Bathroom 2 floor",
+      "Living room floor","Dining room floor","Tzippora's room floor","Our room floor","Kitchen floor","Hallway floor",
+      "Tehillim"
+    ];
+
+    getAddedItems()
+      .filter(x => x.type === "task")
+      .forEach(x => base.push(x.title));
+
+    return [...new Set(base)];
+  }
+
+  function refreshParentOptions() {
+    const sel = document.getElementById("addParent");
+    if (!sel) return;
+    sel.innerHTML = "";
+    allParentChoices().forEach(v => {
+      const o = document.createElement("option");
+      o.value = v;
+      o.textContent = v;
+      sel.appendChild(o);
+    });
+  }
+
+  function openAddModal() {
+    refreshParentOptions();
+    const b = document.getElementById("addModalBackdrop");
+    b.classList.add("open");
+    b.setAttribute("aria-hidden", "false");
+    setTimeout(() => document.getElementById("addTitle").focus(), 0);
+  }
+
+  function closeAddModal() {
+    const b = document.getElementById("addModalBackdrop");
+    b.classList.remove("open");
+    b.setAttribute("aria-hidden", "true");
+    document.getElementById("addTitle").value = "";
+    document.getElementById("addDetails").value = "";
+    document.getElementById("addType").value = "task";
+    document.getElementById("addArea").value = "inbox";
+    document.getElementById("parentField").style.display = "none";
+  }
+
+  function saveAddedItem() {
+    const type = document.getElementById("addType").value;
+    const title = document.getElementById("addTitle").value.trim();
+    const area = document.getElementById("addArea").value;
+    const details = document.getElementById("addDetails").value.trim();
+    const parent = type === "subtask" ? document.getElementById("addParent").value : "";
+
+    if (!title) {
+      alert("Please enter a title.");
+      return;
+    }
+
+    const items = getAddedItems();
+    items.unshift({
+      id: Date.now(),
+      type, title, area, details, parent,
+      createdAt: new Date().toISOString(),
+      done: false
+    });
+    setAddedItems(items);
+
+    renderAddedItems();
+    closeAddModal();
+  }
+
+  function areaLabel(area) {
+    const labels = {
+      inbox:"Inbox / Unsorted",
+      daily:"Daily Routine",
+      kitchen:"Kitchen",
+      living:"Living Room",
+      dining:"Dining Room",
+      tzippora:"Tzippora's Room",
+      ourroom:"Our Room",
+      bath1:"Bathroom 1",
+      bath2:"Bathroom 2",
+      laika:"Laika",
+      tehillim:"Tehillim"
+    };
+    return labels[area] || area;
+  }
+
+  function ensureInboxSection() {
+    let host = document.getElementById("addedItemsHost");
+    if (host) return host;
+
+    const section = document.createElement("section");
+    section.id = "addedItemsSection";
+    section.className = "page-section";
+    section.innerHTML = `
+      <h2>Added Tasks & Notes</h2>
+      <p style="margin-top:-4px;opacity:.75;">Anything you capture with the + button appears here.</p>
+      <div id="addedItemsHost"></div>
+    `;
+
+    const main = document.querySelector("main") || document.body;
+    main.appendChild(section);
+    return section.querySelector("#addedItemsHost");
+  }
+
+  function renderAddedItems() {
+    const host = ensureInboxSection();
+    const items = getAddedItems();
+    host.innerHTML = "";
+
+    if (!items.length) {
+      host.innerHTML = '<p style="opacity:.7;">Nothing added yet.</p>';
+      return;
+    }
+
+    items.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "inbox-card";
+
+      const metaBits = [
+        item.type === "subtask" ? "Subtask" : item.type === "note" ? "Note" : "Task",
+        areaLabel(item.area)
+      ];
+      if (item.parent) metaBits.push("under " + item.parent);
+
+      card.innerHTML = `
+        <div style="display:flex;gap:10px;align-items:flex-start;">
+          <input type="checkbox" ${item.done ? "checked" : ""} data-added-id="${item.id}" style="margin-top:4px;">
+          <div style="flex:1;">
+            <strong>${escapeHtml(item.title)}</strong>
+            <div><small>${escapeHtml(metaBits.join(" • "))}</small></div>
+            ${item.details ? `<div style="margin-top:5px;">${escapeHtml(item.details)}</div>` : ""}
+          </div>
+          <button data-delete-added="${item.id}" class="add-secondary" style="padding:6px 9px;">Delete</button>
+        </div>
+      `;
+      host.appendChild(card);
+    });
+
+    host.querySelectorAll("[data-added-id]").forEach(cb => {
+      cb.addEventListener("change", () => {
+        const id = Number(cb.getAttribute("data-added-id"));
+        const items = getAddedItems();
+        const item = items.find(x => x.id === id);
+        if (item) item.done = cb.checked;
+        setAddedItems(items);
+      });
+    });
+
+    host.querySelectorAll("[data-delete-added]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = Number(btn.getAttribute("data-delete-added"));
+        setAddedItems(getAddedItems().filter(x => x.id !== id));
+        renderAddedItems();
+      });
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const fab = document.getElementById("fabAdd");
+    const backdrop = document.getElementById("addModalBackdrop");
+    const cancel = document.getElementById("cancelAdd");
+    const save = document.getElementById("saveAdd");
+    const type = document.getElementById("addType");
+
+    fab?.addEventListener("click", openAddModal);
+    cancel?.addEventListener("click", closeAddModal);
+    save?.addEventListener("click", saveAddedItem);
+    type?.addEventListener("change", () => {
+      document.getElementById("parentField").style.display =
+        type.value === "subtask" ? "block" : "none";
+      refreshParentOptions();
+    });
+
+    backdrop?.addEventListener("click", e => {
+      if (e.target === backdrop) closeAddModal();
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && backdrop?.classList.contains("open")) closeAddModal();
+    });
+
+    renderAddedItems();
+  });
+})();
+</script>
+</body></html>
